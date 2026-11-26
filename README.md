@@ -11,7 +11,7 @@ A top-down golf RPG. Swipe to swing, shape your shots with spin, collect and lev
 ## What's in it
 
 - **Story:** five chapters and 20 rivals. Ashby Green, then Gullhaven Links for the County Qualifier, Sun Mesa for the County Championship, Frostpeak for the Winter Open, and Skyreach for the Tour Championship.
-- **Solo round:** 9 holes on any course you've unlocked: Ashby Green, Gullhaven Links, Sun Mesa, Frostpeak or Skyreach. Earn coins, club XP and reward bags.
+- **Solo round:** 9 holes on any course you've unlocked: Ashby Green, Gullhaven Links, Sun Mesa, Frostpeak or Skyreach. Earn K-Buks, club XP and reward bags.
 - **Challenges:** send friends a link, everyone plays the same pins and wind on their own phone, then compare on a leaderboard.
 - **Shot of the Day:** one quick mini-game a day, the same for everyone. Closest to the pin, long drive, up and in, or putting. Win gold, silver or bronze.
 - **Online leaderboards:** see how you stack up against players everywhere on today's Shot of the Day, the best round on each course, and a wall of every hole in one. No account needed.
@@ -46,6 +46,9 @@ There's a full guide in the game too: **Play now → How to play**.
 - **Mulligan:** one per round lets you retake your last shot. You also get one green read (putt preview) per hole.
 
 ## Changelog
+
+### 1.4.1 · 26 November 2026
+- Coins are now K-Buks (Kb), the Kralnu Games currency, with a new hand-drawn gold coin icon. Your savings carry over exactly as they were.
 
 ### 1.4 · 15 November 2026
 - **Tougher courses.** All five courses have been tightened up:

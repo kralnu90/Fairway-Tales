@@ -40,6 +40,7 @@ body{background:var(--ink);color:var(--chalk);font-family:var(--body);overflow:h
 .stage{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#1d3b26}
 #course{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .chips{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.kb{display:inline-block;width:1.15em;height:1.15em;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnUlEQVR4XmNgGGjAiMsB/89Y/keXYzQ5jqEeQwCbRnwGMSFLEqMZBL6vUYW7DsUAZHDp2h+s/B8P3qCIww3AZzvIMD0tFhSNMFfgdAEMIGtGtx0E8BpASDNBA0DOBhmCzWYYIOgFmCG4ANwAbIkEZDMIYzOEM+Q2OA2hBi0UgDSpcaHaiR4LMICREpETCS4Asx0EcOYFbAYha6QaAAD/mUkTj0WiJAAAAABJRU5ErkJggg==) center/contain no-repeat;image-rendering:pixelated;vertical-align:-0.22em;margin-right:4px}
 .chip{background:rgba(14,29,21,.78);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .toast{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(14,29,21,.88);border:1px solid var(--line);border-radius:12px;padding:8px 38px 8px 12px;font-size:13px;font-weight:700;line-height:1.35;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .toast::after{content:'×';position:absolute;top:2px;right:6px;width:28px;height:28px;display:grid;place-items:center;font-size:22px;font-weight:400;color:var(--muted)}
@@ -462,7 +463,7 @@ table.card th.pn{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-spa
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-head">
     <div class="sheet-title">Your bag</div>
-    <div class="wallet"><span class="chip"><span id="coins">0</span> coins</span><span class="chip"><span id="kits">0</span> kits</span><span class="chip">HCP <span id="hcpChip">36</span></span></div>
+    <div class="wallet"><span class="chip"><i class="kb"></i><span id="coins">0</span> Kb</span><span class="chip"><span id="kits">0</span> kits</span><span class="chip">HCP <span id="hcpChip">36</span></span></div>
     <button id="sheetClose" class="ghost">Done</button>
   </div>
   <div class="tabs" role="tablist">
@@ -810,7 +811,7 @@ function recordRound(overPar,src){const before=hcp();save.rounds.push({d:overPar
 function lvChangeHTML(c){
   if(!c||!c.lv)return '';const {from,to}=c.lv,locked=SET.swingLock!=null&&SET.swingLock!=='';
   const tail=locked?' (your locked level still applies)':'';
-  return to>from?`<div class="reward">Swing level up: ${DIFF[from].n} → ${DIFF[to].n}. ${to>1?`+${(to-1)*10}% XP and coins, better fitting odds.`:'Shots bend more off a wonky swipe.'}${tail}</div>`
+  return to>from?`<div class="reward">Swing level up: ${DIFF[from].n} → ${DIFF[to].n}. ${to>1?`+${(to-1)*10}% XP and K-Buks, better fitting odds.`:'Shots bend more off a wonky swipe.'}${tail}</div>`
     :`<div class="blurb">Swing level: ${DIFF[from].n} → ${DIFF[to].n}. A gentler swing while you find your form.${tail}</div>`;
 }
 function hcpChangeHTML(c){
@@ -890,7 +891,7 @@ function grant(e){
     out.push({cls:'shard',txt:`${DEF[id].n} shard${n>1?'s':''} ×${n} · ${Math.min(save.shards[id],SHARDS_NEEDED)}/${SHARDS_NEEDED}`});
     if(save.shards[id]>=SHARDS_NEEDED){save.shards[id]-=SHARDS_NEEDED;save.owned[id]=newOwned();inc('forged');out.push({cls:'epic',txt:`Forged ${DEF[id].n}! · Epic ${TYPE_NAME[DEF[id].t].toLowerCase()}`,tag:'FORGED'})}
   };
-  if(e.t==='coins'){const n=Math.round(e.n*rewardMul());save.coins+=n;out.push({cls:'coins',txt:`+${n} coins${n>e.n?` (+${n-e.n} swing bonus)`:''}`})}
+  if(e.t==='coins'){const n=Math.round(e.n*rewardMul());save.coins+=n;out.push({cls:'coins',txt:`+${n} Kb${n>e.n?` (+${n-e.n} swing bonus)`:''}`})}
   else if(e.t==='kit'){save.kits+=e.n;out.push({cls:'kit',txt:`+${e.n} tuning kit${e.n>1?'s':''}`})}
   else if(e.t==='shard')giveShards(e.c,e.n);
   else if(e.t==='shardAny'){const open=SHARD_CLUBS.filter(c=>!save.owned[c]);giveShards(open.length?open[Math.floor(Math.random()*open.length)]:SHARD_CLUBS[Math.floor(Math.random()*SHARD_CLUBS.length)],e.n)}
@@ -1625,9 +1626,9 @@ function dailyEnd(){
   if(drill.scored&&!HI[drill.k]){
     const newDay=!other[drill.k];
     HI[drill.k]={f:drill.fmt,s:v,m};drill.posted=gbDaily(drill.k,drill.fmt,v,drill.ctl);if(newDay){D.days++;inc('daily')}if(m===0){D.gold++;inc('dailyGold')}
-    const coins=Math.round((m>=0?MEDAL[m].coins:25)*rewardMul());save.coins+=coins;const bits=[`${coins} coins`];
+    const coins=Math.round((m>=0?MEDAL[m].coins:25)*rewardMul());save.coins+=coins;const bits=[`${coins} Kb`];
     if(m===0&&Math.random()<.35){const f=makeFit(rollFitTier(1));bits.push(`a ${FIT_TIER[f.t].n} ${esc(fitName(f))}`)}
-    if(newDay&&D.days%7===0){if(!save.owned.hawkeye){save.owned.hawkeye=newOwned();bits.push('the <b>Hawkeye</b> putter')}else{save.coins+=300;bits.push('a 300 coin streak bonus')}}
+    if(newDay&&D.days%7===0){if(!save.owned.hawkeye){save.owned.hawkeye=newOwned();bits.push('the <b>Hawkeye</b> putter')}else{save.coins+=300;bits.push('a 300 Kb streak bonus')}}
     rw=`<div class="cc"><div class="blurb"><b>Rewards:</b> ${bits.join(' + ')}</div>${drill.posted?`<div class="blurb">${myName()?'Posted to today\'s leaderboard.':'Add a name in Leaderboards to post this score.'}</div>`:''}</div>`;
     persist();
   }else if(!drill.scored)rw='<div class="blurb">Practice run. Rewards only come from your first scored go each day.</div>';
@@ -1758,7 +1759,7 @@ function endHole(){
   if(last)coins+=100;
   const cb0=coins;coins=Math.round(coins*rewardMul());
   save.coins+=coins; save.kits+=kits; persist();
-  const rw=`<div class="reward">+${coins} coins${kits?` · +${kits} tuning kit${kits>1?'s':''}`:''}${last?' (includes 100 round bonus)':''}${coins>cb0?` · +${coins-cb0} swing bonus`:''}</div>`;
+  const rw=`<div class="reward">+${coins} Kb${kits?` · +${kits} tuning kit${kits>1?'s':''}`:''}${last?' (includes 100 round bonus)':''}${coins>cb0?` · +${coins-cb0} swing bonus`:''}</div>`;
   setTimeout(()=>{
     const label=strokes===1?'Hole in one!':(NAMES[diff]||`+${diff}`);
     if(!last){
@@ -2321,14 +2322,14 @@ function clubCard(id,mode){
   if(d.blurb)h+=`<div class="blurb">${d.blurb}</div>`;
   const acts=[];
   if(o){
-    if(canTune(o)){const c=CAPS[o.lvl],ok=save.kits>=c.kits&&save.coins>=c.coins;acts.push(`<button class="sbtn pri" data-act="tune" data-id="${id}" ${ok?'':'disabled'}>Tune up to Lv ${o.lvl+1} · ${c.kits} kit${c.kits>1?'s':''} + ${c.coins} coins</button>`)}
+    if(canTune(o)){const c=CAPS[o.lvl],ok=save.kits>=c.kits&&save.coins>=c.coins;acts.push(`<button class="sbtn pri" data-act="tune" data-id="${id}" ${ok?'':'disabled'}>Tune up to Lv ${o.lvl+1} · ${c.kits} kit${c.kits>1?'s':''} + ${c.coins} Kb</button>`)}
     if(mode==='bag')acts.push(`<button class="sbtn${fitOpen===id?' pri':''}" data-act="fit" data-id="${id}">Fittings</button>`);
     if(mode==='bag'){const n=DEFS.filter(x=>x.t===d.t&&x.id!==id&&save.owned[x.id]).length;acts.push(`<button class="sbtn" data-act="swap" data-t="${d.t}" ${n?'':'disabled'}>${n?`Swap (${n} more)`:`Only ${TYPE_NAME[d.t].toLowerCase()} you own`}</button>`)}
     else if(save.bag[d.t]!==id)acts.push(`<button class="sbtn" data-act="equip" data-id="${id}">Put in bag</button>`);
     else acts.push(`<span class="blurb">In your bag</span>`);
   }else if(d.src==='shop'&&!inStock(d))acts.push(`<span class="blurb">Locked · ${UNLOCK_TEXT[d.unlock]}</span>`);
   else if(d.src==='shop'&&!tierOk(d))acts.push(`<span class="blurb">Locked · Handicap ${TIERS[d.tier].max} needed. Yours is ${fmtH(hcpVal())}.</span>`);
-  else if(d.src==='shop')acts.push(`<button class="sbtn pri" data-act="buy" data-id="${id}" ${save.coins>=d.price?'':'disabled'}>Buy · ${d.price} coins</button>`);
+  else if(d.src==='shop')acts.push(`<button class="sbtn pri" data-act="buy" data-id="${id}" ${save.coins>=d.price?'':'disabled'}>Buy · ${d.price} Kb</button>`);
   else if(SRC[d.src])acts.push(`<span class="blurb">Locked · ${d.srcText||SRC[d.src]}</span>`);
   if(!o&&SHARD_CLUBS.includes(id)){const n=save.shards[id]||0;h+=`<div class="lvrow"><span>Shards</span><div class="bar"><i style="width:${n/SHARDS_NEEDED*100}%;background:#c58af0"></i></div><span>${n}/${SHARDS_NEEDED}</span></div>`}
   if(acts.length)h+=`<div class="acts">${acts.join('')}</div>`;
@@ -2350,8 +2351,8 @@ function renderSheet(){
   }
   else if(sheetTab==='fit')h=fitTabHTML();
   else if(sheetTab==='shop'){
-    h+=`<div class="cc"><div class="cc-top"><div class="cc-name">Tuning kit</div><span class="chip">You have ${save.kits}</span></div><div class="blurb">Breaks a club through its level cap at Lv 4 and Lv 7. They also drop from reward bags and rival rematches.</div><div class="acts"><button class="sbtn pri" data-act="kit" ${save.coins>=KIT_PRICE?'':'disabled'}>Buy · ${KIT_PRICE} coins</button></div></div>`;
-    h+=`<div class="cc"><div class="cc-top"><div class="cc-name">Rangefinder · guide line</div><span class="chip">You have ${save.guides}</span></div><div class="blurb">Tap <b>📏</b> next to your club. While you swipe, a green line shows where a clean strike would land, wind and rollout included, and the pad shows the carry. It can't account for a rushed or off-line swing. Uses 1 charge per shot, and a Mulligan gives it back. Free on the practice ground. Not allowed in challenges, the Shot of the Day or pass and play.</div><div class="acts"><button class="sbtn pri" data-act="guides" ${save.coins>=GUIDE_PRICE?'':'disabled'}>Buy ${GUIDE_PACK} · ${GUIDE_PRICE} coins</button></div></div>`;
+    h+=`<div class="cc"><div class="cc-top"><div class="cc-name">Tuning kit</div><span class="chip">You have ${save.kits}</span></div><div class="blurb">Breaks a club through its level cap at Lv 4 and Lv 7. They also drop from reward bags and rival rematches.</div><div class="acts"><button class="sbtn pri" data-act="kit" ${save.coins>=KIT_PRICE?'':'disabled'}>Buy · ${KIT_PRICE} Kb</button></div></div>`;
+    h+=`<div class="cc"><div class="cc-top"><div class="cc-name">Rangefinder · guide line</div><span class="chip">You have ${save.guides}</span></div><div class="blurb">Tap <b>📏</b> next to your club. While you swipe, a green line shows where a clean strike would land, wind and rollout included, and the pad shows the carry. It can't account for a rushed or off-line swing. Uses 1 charge per shot, and a Mulligan gives it back. Free on the practice ground. Not allowed in challenges, the Shot of the Day or pass and play.</div><div class="acts"><button class="sbtn pri" data-act="guides" ${save.coins>=GUIDE_PRICE?'':'disabled'}>Buy ${GUIDE_PACK} · ${GUIDE_PRICE} Kb</button></div></div>`;
     h=`<div class="cc hcp-card"><div class="cc-top"><div class="cc-name">Your handicap: ${hcpLabel()}</div></div><div class="blurb">Lower your handicap to unlock better stock. It's worked out from your best 3 of your last 5 solo rounds or Club Championships.</div><div class="blurb"><b>${swingTag()}</b></div></div>`+h;
     const forSale=DEFS.filter(d=>inStock(d)&&!save.owned[d.id]),coming=DEFS.filter(d=>d.src==='shop'&&!inStock(d)).length;
     if(!forSale.length)h+=`<div class="blurb">You own everything in stock.</div>`;
@@ -2362,11 +2363,11 @@ function renderSheet(){
       h+=`<div class="group-h">${open?'':'🔒 '}${label}</div>`+items.map(d=>clubCard(d.id,'shop')).join('');
     }
     if(coming)h+=`<div class="blurb">${coming} more club${coming>1?'s':''} arriving as you beat the members of Ashby Green.</div>`;
-    h+=`<div class="group-h">Fittings · Common parts</div><div class="blurb">Better parts only come from reward bags and the trade-in.</div>`+Object.entries(FIT_STYLES).map(([k,S])=>`<div class="cc"><div class="cc-top"><div class="cc-name">${S.n}</div><span class="rar" style="color:${FIT_TIER[0].col}">Common</span></div><div class="blurb">${S.blurb} ${fitEffects({s:k,t:0})}</div><div class="acts"><button class="sbtn pri" data-act="buyfit" data-s="${k}" ${save.coins>=FIT_PRICE?'':'disabled'}>Buy · ${FIT_PRICE} coins</button></div></div>`).join('');
+    h+=`<div class="group-h">Fittings · Common parts</div><div class="blurb">Better parts only come from reward bags and the trade-in.</div>`+Object.entries(FIT_STYLES).map(([k,S])=>`<div class="cc"><div class="cc-top"><div class="cc-name">${S.n}</div><span class="rar" style="color:${FIT_TIER[0].col}">Common</span></div><div class="blurb">${S.blurb} ${fitEffects({s:k,t:0})}</div><div class="acts"><button class="sbtn pri" data-act="buyfit" data-s="${k}" ${save.coins>=FIT_PRICE?'':'disabled'}>Buy · ${FIT_PRICE} Kb</button></div></div>`).join('');
   }else{
     h+=`<div class="blurb">${DEFS.filter(d=>save.owned[d.id]).length} of ${DEFS.length} clubs collected</div>`;
     for(const t of TYPES)h+=`<div class="group-h">${TYPE_NAME[t]}</div>`+DEFS.filter(d=>d.t===t).map(d=>clubCard(d.id,'all')).join('');
-    h+=`<div class="acts" style="margin-top:12px"><button class="sbtn" data-act="wipe">${wipeArm?'Tap again to wipe all clubs, coins and kits':'Reset progress'}</button></div>`;
+    h+=`<div class="acts" style="margin-top:12px"><button class="sbtn" data-act="wipe">${wipeArm?'Tap again to wipe all clubs, K-Buks and kits':'Reset progress'}</button></div>`;
   }
   $('#sheetBody').innerHTML=h;
 }
@@ -3112,7 +3113,7 @@ function talk(id){
     {t:'Any tips?',fn:()=>say([N('ailsa',['Topspin off the tee and the ball runs forever on these fairways.','Gorse is unplayable. Penalty drop, every time. Don\'t flirt with it.','Pot bunkers take your distance away. Splash out sideways if you have to.','Watch the wind arrow between shots. It gusts.','The greens are big and firm. Use backspin to hold them.'][Math.floor(Math.random()*5)])])},
     {t:'Bye',fn:null}])]);
   if(id==='gull'){
-    if(!f.gullCoin){f.gullCoin=true;save.coins+=40;persist();updateCoins();return say([NARR('Gulliver the seagull lands next to you, eyes your bag, and drops a coin he must have nicked off someone.'),NARR('+40 coins.')])}
+    if(!f.gullCoin){f.gullCoin=true;save.coins+=40;persist();updateCoins();return say([NARR('Gulliver the seagull lands next to you, eyes your bag, and drops a coin he must have nicked off someone.'),NARR('+40 Kb.')])}
     const lines=['Gulliver screeches at the wind.','Gulliver eyes your sandwich.','Gulliver pretends he hasn\'t seen you.','Gulliver tries to pinch a tee.'];
     return say([NARR(lines[Math.floor(Math.random()*lines.length)])]);
   }
@@ -3179,7 +3180,7 @@ function talk(id){
     {t:'Any tips?',fn:()=>say([N('marco',['The ball flies further out here. Take one club less than usual.','Waste areas aren\'t bunkers. You lose a bit of distance, not the lot.','Cactus? Pray. Your ball could end up anywhere.','The greens are like concrete. Backspin, or land it short of the pin.','Not much wind in the desert. Use the calm to attack.'][Math.floor(Math.random()*5)])])},
     {t:'Bye',fn:null}])]);
   if(id==='ziggy'){
-    if(!f.ziggyCoin){f.ziggyCoin=true;save.coins+=60;persist();updateCoins();return say([NARR('Ziggy the lizard is sunning himself on a warm rock. Underneath him, something glints.'),NARR('You nudge him aside. +60 coins.')])}
+    if(!f.ziggyCoin){f.ziggyCoin=true;save.coins+=60;persist();updateCoins();return say([NARR('Ziggy the lizard is sunning himself on a warm rock. Underneath him, something glints.'),NARR('You nudge him aside. +60 Kb.')])}
     const lines=['Ziggy does a few push-ups at you.','Ziggy blinks slowly.','Ziggy scuttles in a circle and settles back down.','Ziggy flicks his tongue at your shoe.'];
     return say([NARR(lines[Math.floor(Math.random()*lines.length)])]);
   }
@@ -3233,7 +3234,7 @@ function talk(id){
     {t:'Any tips?',fn:()=>say([N('pavel',['On ice the ball skids forever. Land it short of the pond, or go right over it.','Snowdrifts are worse than bunkers. You\'ll get less than half your distance out.','These greens are quick. Putt softer than you think.','The air up here is thin, so you get a few extra yards.','The wind gusts between shots. Check it every time.'][Math.floor(Math.random()*5)])])},
     {t:'Bye',fn:null}])]);
   if(id==='bjorn'){
-    if(!f.bjornCoin){f.bjornCoin=true;save.coins+=80;persist();updateCoins();return say([NARR('Bjorn the husky bounds over and drops a soggy glove at your feet.'),NARR('There are 80 coins tucked inside it. Bjorn looks very proud of himself.')])}
+    if(!f.bjornCoin){f.bjornCoin=true;save.coins+=80;persist();updateCoins();return say([NARR('Bjorn the husky bounds over and drops a soggy glove at your feet.'),NARR('There are 80 Kb tucked inside it. Bjorn looks very proud of himself.')])}
     const lines=['Bjorn howls at the mountains.','Bjorn rolls in the snow.','Bjorn tries to eat a snowflake.','Bjorn leans his whole weight against your legs.'];
     return say([NARR(lines[Math.floor(Math.random()*lines.length)])]);
   }
@@ -3293,12 +3294,12 @@ function talk(id){
     return say([N('tobyx',['Hartley\'s brought sandwiches. Loads of sandwiches.','Dot says to remember the short game. Always the short game.','Marcus is here too. He\'s telling everyone he taught you.','Duncan doesn\'t say much, but he\'s wearing an Ashby Green scarf.'][Math.floor(Math.random()*4)])]);
   }
   if(id==='skye'){
-    if(!f.skyeCoin){f.skyeCoin=true;save.coins+=100;persist();updateCoins();return say([NARR('Skye the gull swoops down on the updraft and lands on a rock next to you, a shiny coin in her beak.'),NARR('She drops it at your feet. +100 coins.')])}
+    if(!f.skyeCoin){f.skyeCoin=true;save.coins+=100;persist();updateCoins();return say([NARR('Skye the gull swoops down on the updraft and lands on a rock next to you, a shiny coin in her beak.'),NARR('She drops it at your feet. +100 Kb.')])}
     const lines=['Skye hangs on the updraft without flapping once.','Skye eyes the clouds below.','Skye pretends she hasn\'t seen you.','Skye inspects your tee peg.'];
     return say([NARR(lines[Math.floor(Math.random()*lines.length)])]);
   }
   if(id==='pip'){
-    if(!f.pipTee){f.pipTee=true;save.coins+=25;persist();updateCoins();return say([NARR('Pip drops a slobbery tee at your feet and wags hopefully.'),NARR('Tucked in the grass next to it you find 25 coins.')])}
+    if(!f.pipTee){f.pipTee=true;save.coins+=25;persist();updateCoins();return say([NARR('Pip drops a slobbery tee at your feet and wags hopefully.'),NARR('Tucked in the grass next to it you find 25 Kb.')])}
     const lines=['Woof!','Pip rolls over for a belly rub.','Pip is very interested in your shoelaces.','Pip sneezes, then looks offended about it.'];
     return say([NARR(lines[Math.floor(Math.random()*lines.length)])]);
   }
@@ -3502,7 +3503,7 @@ function updateGoal(){
     :f.ch4champ&&!f.visitedSky?'<b>Goal</b> · Drive to Skyreach for the Tour Championship. Your car is in the car park'
     :'<b>Tour card!</b> · Your car is in the car park';
 }
-const updateCoins=()=>{$('#wcoins').textContent=`${save.coins} coins`};
+const updateCoins=()=>{$('#wcoins').innerHTML=`<i class="kb"></i>${save.coins} Kb`};
 
 // --- Open / close
 function openWorld(opts={}){
@@ -3888,7 +3889,7 @@ function drawWorld(){
 function worldFrame(dt){if(driving){driveStep(dt);return}worldStep(dt);drawWorld()}
 
 /* ---------- Player reviews (sent to Kris's Google Form) ---------- */
-const GAME_VERSION='1.4.0';
+const GAME_VERSION='1.4.1';
 const FORM_ID='1FAIpQLSe__mPhU5YGi9um01BreqNND9mJwaaChi_4ZCp-7P5JcCJKcw';
 const FORM_FIELDS={rating:'entry.1904387170',liked:'entry.2084220988',change:'entry.1413261780',name:'entry.1767709403',version:'entry.1994593489'};
 function reviewParams(r){const q=new URLSearchParams();q.set(FORM_FIELDS.rating,String(r.rating));q.set(FORM_FIELDS.liked,r.liked);q.set(FORM_FIELDS.change,r.change);q.set(FORM_FIELDS.name,r.name);q.set(FORM_FIELDS.version,GAME_VERSION);return q}
@@ -4167,7 +4168,7 @@ function openMenu(screen){
       <div class="seg">${[2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===pnpCount}">${n}</button>`).join('')}</div>
       <div class="blurb">Names</div>
       ${[0,1,2,3].map(k=>`<div class="prow"${k>=pnpCount?' hidden':''}><span class="dot" style="background:${PCOLS[k]}"></span><input id="pname${k}" maxlength="14" value="${esc(pnpNames[k])}" aria-label="Player ${k+1} name" autocomplete="off"></div>`).join('')}
-      <div class="blurb">Everyone plays the Clubhouse set, so it's a fair fight. Tee shots go in order, then whoever's furthest from the hole plays next. Max score on a hole is par + 5. No coins or XP.</div>
+      <div class="blurb">Everyone plays the Clubhouse set, so it's a fair fight. Tee shots go in order, then whoever's furthest from the hole plays next. Max score on a hole is par + 5. No K-Buks or XP.</div>
       ${CUST.courses.length||courseOpen('links')?`<label class="blurb" for="pCourse">Course</label><select id="pCourse" class="sel"><option value="">Ashby Green · 9 holes · par ${COURSE_PAR}</option>${Object.entries(COURSES).filter(([k])=>k!=='ashby'&&courseOpen(k)).map(([k,C])=>`<option value="__${k}"${pnpCourse==='__'+k?' selected':''}>${C.name} · 9 holes · par ${C.holes.reduce((a,h)=>a+h.par,0)}</option>`).join('')}${CUST.courses.map(co=>{const hs=courseHoles(co);return `<option value="${co.id}"${co.id===pnpCourse?' selected':''}>${esc(co.name)} · ${hs.length} hole${hs.length>1?'s':''}</option>`}).join('')}</select>`:''}
       <button id="mGo" class="mbtn pri"><b>Tee off</b><span>${(()=>{const BK=pnpCourse.startsWith('__')&&COURSES[pnpCourse.slice(2)];if(BK)return `${BK.name} · 9 holes · par ${BK.holes.reduce((a,h)=>a+h.par,0)}`;const co=CUST.courses.find(c=>c.id===pnpCourse);if(!co)return `Ashby Green · 9 holes · par ${COURSE_PAR}`;const hs=courseHoles(co).map(toPlayable);return `${esc(co.name)} · ${hs.length} holes · par ${hs.reduce((a,h)=>a+h.par,0)}`})()}</span></button>`;
     if($('#pCourse'))$('#pCourse').onchange=()=>{pnpCourse=$('#pCourse').value;keepNames();openMenu('pnp')};
@@ -4238,7 +4239,7 @@ function openMenu(screen){
         <div class="blurb">Pause before the ball goes, so you can bring the phone back up and watch the shot:</div>
         <div class="seg small pg-seg">${[[0,'None'],[700,'0.7 s'],[1200,'1.2 s'],[2000,'2 s']].map(([d,n])=>`<button data-mdelay="${d}" aria-pressed="${motionDelay()===d}">${n}</button>`).join('')}</div></div>
       <div class="cc"><div class="cc-top"><div class="cc-name">Swing difficulty</div><span class="chip">${DIFF[swingLv()].n}</span></div>
-        <div class="blurb">The better your handicap, the harder it is to hit it straight. Your level moves up or down one step at most after each counting round, and harder levels earn more XP, coins and fittings. Pass &amp; play is always Relaxed.</div>
+        <div class="blurb">The better your handicap, the harder it is to hit it straight. Your level moves up or down one step at most after each counting round, and harder levels earn more XP, K-Buks and fittings. Pass &amp; play is always Relaxed.</div>
         <div class="seg small pg-seg"><button data-lock="" aria-pressed="${SET.swingLock==null||SET.swingLock===''}">Auto</button>${DIFF.map((d,i)=>`<button data-lock="${i}" aria-pressed="${SET.swingLock!=null&&SET.swingLock!==''&&+SET.swingLock===i}">${d.n}</button>`).join('')}</div>
         <div class="dscale">${DIFF.map((d,i)=>`<div class="${i===swingLv()?'on':''}"><b>${d.n}</b><span>HCP ${d.hcp}${i>1?` · +${(i-1)*10}% rewards`:''}</span></div>`).join('')}</div>
         <div class="blurb">${SET.swingLock!=null&&SET.swingLock!==''?`Locked to ${DIFF[+SET.swingLock].n}. Your handicap would put you on ${DIFF[naturalLv()].n}.`:`Auto: following your handicap (${hcp()==null?'provisional':fmtH(hcp())}).`}</div></div>
@@ -4276,7 +4277,7 @@ function openMenu(screen){
         <p>Your choice is locked for the whole round. 3-click has its own Shot of the Day, and its challenge results show 🎯.</p>`)}
       ${sec('Motion swing',`<p>Turn on <b>Motion swing</b> in Settings to swing with the phone. Hold your thumb on the swing pad, tilt the phone back (either way, whichever you tilt first counts as back), pause at the top, then swing it through and let go. The phone buzzes when you reach a full swing. Tilt back less for a shorter shot. Twisting the phone to the right through the swing sends the ball right, and to the left sends it left. For putts, rock gently back and through: further back hits it harder. Slide your thumb sideways to cancel. After you let go there's a short pause before the ball goes, so you can bring the phone back up and watch the shot; change its length in Settings. Try it on the Practice ground first, and hold on tight.</p>`)}
       ${sec('Swing difficulty',`<p>As your <b>handicap</b> drops, your swing gets harder to hit straight, from <b>Relaxed</b> through Standard, Hard and Very hard to <b>Pro</b>. Small swipe errors bend the ball more, timing is stricter and there's more random scatter. Control and Forgiveness on your clubs, and fittings like Tacky grips and Cavity heads, win some of it back.</p>
-        <p>Your level moves one step at most after each solo round or championship, never mid-round. Harder levels pay <b>+10% XP and coins per level</b> above Standard, plus better odds of finding fittings.</p>
+        <p>Your level moves one step at most after each solo round or championship, never mid-round. Harder levels pay <b>+10% XP and K-Buks per level</b> above Standard, plus better odds of finding fittings.</p>
         <p>You can <b>lock</b> your level in Settings. Pass &amp; play is always Relaxed, so anyone can join in. The shot report tells you what went wrong, for example <i>outside-in</i>, <i>wobbly upswing</i> or <i>rushed transition</i>.</p>`)}
       ${sec('Aim',`<p><b>Drag anywhere on the course</b> to nudge your aim, or <b>tap</b> to jump it to a spot. The dashed line shows the curve, the gold ring is where it should land, and the arrow shows the roll.</p>`)}
       ${sec('Strike ball',`<p>Drag the dot on the ball at the bottom of the course. <b>Top</b> gives topspin: lower flight, up to 15% less wind and lots of roll. <b>Bottom</b> gives backspin: higher flight, and it stops or spins back on greens. <b>Sideways</b> adds a draw or fade. Double-tap to centre it.</p><p>Wind bonuses from topspin, wind clubs and the Heavy ball stack, but never cut the wind by more than <b>30%</b> in total. Backspin makes the wind bite harder.</p>`)}
@@ -4335,7 +4336,7 @@ function openMenu(screen){
   }
   if(screen==='backup'){
     b.innerHTML=`<div class="screen-h"><div class="sheet-title">Backup &amp; restore</div><button id="mBack" class="ghost">Back</button></div>
-      <div class="blurb">Your save code holds your clubs, coins, kits, story progress and best round. Copy it, then paste it into Restore on the other phone or in the installed app.</div>
+      <div class="blurb">Your save code holds your clubs, K-Buks, kits, story progress and best round. Copy it, then paste it into Restore on the other phone or in the installed app.</div>
       <textarea id="bkOut" class="bk" readonly aria-label="Your save code">${esc(makeBackup())}</textarea>
       <div class="acts"><button id="bkCopy" class="sbtn pri">Copy save code</button></div>
       <div class="group-h">Restore</div>
@@ -4353,14 +4354,14 @@ function openMenu(screen){
       try{for(const [k,v] of Object.entries(data.ls||{}))localStorage.setItem(k,v)}catch(e){}
       save=data.save;ensureSave();persist();try{CUST=JSON.parse(localStorage.getItem('fsl-custom'))||CUST}catch(e){}best=data.best||null;try{if(best)localStorage.setItem('fsl-best-round',best)}catch(e){}
       if(save.story&&!save.story.pos)save.story.pos={ashby:{x:save.story.x||320,y:save.story.y||840}};if(save.story&&!save.story.area)save.story.area='ashby';
-      $('#bkGo').textContent='Restore';armed=false;$('#bkMsg').textContent=`Restored: ${save.coins} coins, ${DEFS.filter(d=>save.owned[d.id]).length} clubs.`;
+      $('#bkGo').textContent='Restore';armed=false;$('#bkMsg').textContent=`Restored: ${save.coins} Kb, ${DEFS.filter(d=>save.owned[d.id]).length} clubs.`;
     };
     return;
   }
   if(screen==='solo'){
     const bestOf=k=>{try{return +localStorage.getItem(COURSES[k].best)||null}catch(e){return null}};
     b.innerHTML=`<div class="screen-h"><div class="sheet-title">Solo round</div><button id="mBack" class="ghost">Back</button></div>
-      <div class="blurb">Pick a course. Both count towards your handicap and earn coins, XP and reward bags.</div>
+      <div class="blurb">Pick a course. Both count towards your handicap and earn K-Buks, XP and reward bags.</div>
       ${Object.entries(COURSES).filter(([k])=>courseOpen(k)).map(([k,C])=>`<button class="mbtn" data-solo="${k}"><b>${C.name}</b><span>9 holes · par ${C.holes.reduce((a,h)=>a+h.par,0)}${bestOf(k)?` · Best ${bestOf(k)}`:''}${C.tag?' · '+C.tag:''}</span></button>`).join('')}`;
     $('#mBack').onclick=()=>openMenu('home');
     b.querySelectorAll('[data-solo]').forEach(x=>x.onclick=()=>startGame({mode:'solo',course:COURSES[x.dataset.solo].holes}));
@@ -4372,8 +4373,8 @@ function openMenu(screen){
       <div class="cc"><div class="cc-top"><div class="cc-name">Version ${GAME_VERSION}</div>${nv?'<span class="chip" style="border-color:var(--hazard);color:var(--hazard)">Update ready</span>':lv?'<span class="chip">Up to date</span>':''}</div>
         <div class="blurb">${nv?`Version <b>${esc(String(nv))}</b> is out. Tap below to get it. Your save stays exactly as it is.`:'The game checks for updates whenever you open it, and Under the hood gets a red dot when one is ready. If you think you\'re behind, tap below to reload with the newest version.'}</div>
         <div class="acts"><button data-get-latest type="button" class="sbtn pri">${nv?'Update now':'Get the latest version'}</button></div></div>
-      <div class="cc"><div class="cc-name">New in 1.2</div>
-        <div class="blurb">A tidier main menu with pop-up panels, a big Continue button, and the daily challenge is now called <b>Shot of the Day</b>.</div>
+      <div class="cc"><div class="cc-name">New in 1.4.1</div>
+        <div class="blurb">Coins are now <b>K-Buks</b> (Kb), the Kralnu Games currency, with a new hand-drawn gold coin icon. Your savings carry over exactly as they were.</div>
         <div class="acts"><button id="vLog" class="sbtn">Full changelog</button></div></div>
       <button data-install type="button" class="mbtn small"><b>Install the app</b><span>Play from your home screen, even offline</span></button>`;
     $('#mBack').onclick=()=>openMenu('home');
@@ -4384,7 +4385,7 @@ function openMenu(screen){
     const list=Object.entries(chStore()).sort((a,b)=>b[1].t-a[1].t);
     const dT=dailyToday(),dDone=dHist()[dT.k];
     b.innerHTML=`<div class="screen-h"><div class="sheet-title">Challenges</div><button id="mBack" class="ghost">Back</button></div>
-      ${MB('chDaily','daily','Shot of the Day',dDone?`Done today: ${fmtScore(dDone.f,dDone.s)} ${dDone.m>=0?MEDAL[dDone.m].ic:''} · new one tomorrow`:`Today: ${DFMT[dT.fmt].n}. Win a medal and coins.`,dDone?'':' fresh')}
+      ${MB('chDaily','daily','Shot of the Day',dDone?`Done today: ${fmtScore(dDone.f,dDone.s)} ${dDone.m>=0?MEDAL[dDone.m].ic:''} · new one tomorrow`:`Today: ${DFMT[dT.fmt].n}. Win a medal and K-Buks.`,dDone?'':' fresh')}
       <div class="group-h">Friend challenges</div>
       <div class="blurb">Play the same 9 holes as your friends on your own phones: same pins, same wind, same gusts. Then swap result codes for a leaderboard. No accounts, no internet needed.</div>
       ${chFlash?`<div class="reward">${esc(chFlash)}</div>`:''}
@@ -4450,11 +4451,11 @@ function openMenu(screen){
         <div class="blurb">This is the <b>${ctlName(SET.ctl).toLowerCase()}</b> Shot of the Day. Each swing control has its own, so scores only line up with players using the same control. Switch control in Settings.</div>
         <div class="blurb">${F.d}</div><div class="blurb"><b>${esc(where)}</b>. Same conditions for every player today.</div>
         <div class="dthr">${thr}</div>
-        <div class="blurb">Gold ${MEDAL[0].coins} coins and a chance at a fitting · silver ${MEDAL[1].coins} · bronze ${MEDAL[2].coins} · just playing 25. Your first go each day is the one that counts.</div>
+        <div class="blurb">Gold ${MEDAL[0].coins} Kb and a chance at a fitting · silver ${MEDAL[1].coins} · bronze ${MEDAL[2].coins} · just playing 25. Your first go each day is the one that counts.</div>
         <div class="acts">${dn?`<button class="sbtn" disabled>Done: ${fmtScore(dn.f,dn.s)} ${dn.m>=0?MEDAL[dn.m].ic:''}</button><button id="dShareM" class="sbtn">Share</button>`:'<button id="dPlay" class="sbtn pri">Play for real</button>'}<button id="dPrac" class="sbtn">Practise</button></div><div id="dMsgM" class="blurb"></div></div>
       <div class="cc"><div class="cc-top"><div class="cc-name">Streak</div><span class="chip">${D.days} played</span></div>
         <div class="streak">${Array.from({length:7},(_,i)=>`<i class="${i<D.days%7||(D.days&&D.days%7===0)?'on':''}"></i>`).join('')}</div>
-        <div class="blurb">Every 7 Shots of the Day you finish earns a reward: ${save.owned.hawkeye?'300 coins':'the <b>Hawkeye</b> putter, then 300 coins after that'}. Miss a day and your streak just waits for you. Playing both swing controls on one day still counts as one. ${D.days%7===0&&D.days?'Reward claimed!':`${toNext} to go.`}</div></div>
+        <div class="blurb">Every 7 Shots of the Day you finish earns a reward: ${save.owned.hawkeye?'300 Kb':'the <b>Hawkeye</b> putter, then 300 Kb after that'}. Miss a day and your streak just waits for you. Playing both swing controls on one day still counts as one. ${D.days%7===0&&D.days?'Reward claimed!':`${toNext} to go.`}</div></div>
       ${past?`<div class="group-h">Recent</div><div class="cc">${past}</div>`:''}
       <div class="blurb">A new format every day: closest to the pin, long drive, up and in, and putting.</div>`;
     $('#mBack').onclick=()=>openMenu('challenges');
@@ -4485,7 +4486,7 @@ function openMenu(screen){
   if(screen==='ground'){
     const seg=(key,opts)=>`<div class="seg small pg-seg">${Object.entries(opts).map(([k,o])=>`<button data-pg="${key}" data-v="${k}" aria-pressed="${PG[key]===k}">${o.n}</button>`).join('')}</div>`;
     b.innerHTML=`<div class="screen-h"><div class="sheet-title">Practice ground</div><button id="mBack" class="ghost">Back</button></div>
-      <div class="blurb">Your own bag and fittings, no coins or XP. Swap clubs and parts from the bag between balls.</div>
+      <div class="blurb">Your own bag and fittings, no K-Buks or XP. Swap clubs and parts from the bag between balls.</div>
       <div class="cc pg"><div class="cc-top"><div class="cc-name">Driving range</div></div>
         <div class="blurb">Full swings. Every ball comes back to the mat with carry, total, how far off line and peak height.</div>
         <div class="ed-row"><span class="ed-lab">Wind</span><div class="seg small pg-seg"><button data-wind="0" aria-pressed="${!rangeWind}">Calm</button><button data-wind="1" aria-pressed="${rangeWind}">Breezy</button></div></div>
@@ -4507,7 +4508,7 @@ function openMenu(screen){
   }
   if(screen==='practice'){
     b.innerHTML=`<div class="screen-h"><div class="sheet-title">Practice</div><button id="mBack" class="ghost">Back</button></div>
-      <div class="blurb">Pick a hole. Your own bag, unlimited undo, no coins or XP.</div>
+      <div class="blurb">Pick a hole. Your own bag, unlimited undo, no K-Buks or XP.</div>
       ${Object.entries(COURSES).filter(([k])=>courseOpen(k)).map(([key,C])=>`<div class="group-h">${C.name}</div>`+C.holes.map((h,k)=>`<button class="hrow" data-c="${key}" data-h="${k}"><span class="n">${k+1}</span><span class="t">${esc(h.name)}</span><span class="m">Par ${h.par} · ${h.len} yds</span></button>`).join('')).join('')}`;
     $('#mBack').onclick=()=>openMenu('home');
     b.querySelectorAll('.hrow').forEach(x=>x.onclick=()=>startGame({mode:'practice',hole:+x.dataset.h,course:COURSES[x.dataset.c].holes}));
@@ -4529,7 +4530,7 @@ function openMenu(screen){
     ${resume?MB('mResume','resume','Resume',esc(where),' pri'):`<button id="mCont" class="mbtn ico story pri">${MIC(ICONS.resume)}<b>${SF().intro?'Continue':'Start the story'}</b><span>Story · Chapter ${storyCh()}. ${storySub()}</span>${CHEV}</button>`}
     ${MB('gPlay','solo','Play now','Story, a 9-hole round, the practice ground or a single hole.')}
     ${(()=>{const dn=dHist()[dailyToday().k];return MB('gComp','chal','Compete',`${dn?'Shot of the Day done':'Today\'s Shot of the Day is waiting'} · pass &amp; play, friends online, leaderboards`,dn?'':' fresh')})()}
-    ${MB('gGolfer','golfer','My golfer',`${save.coins} coins · ${DEFS.filter(d=>save.owned[d.id]).length} of ${DEFS.length} clubs · ${ACH.filter(a=>achDone(a.id)).length} of ${ACH.length} trophies`)}
+    ${MB('gGolfer','golfer','My golfer',`${save.coins} Kb · ${DEFS.filter(d=>save.owned[d.id]).length} of ${DEFS.length} clubs · ${ACH.filter(a=>achDone(a.id)).length} of ${ACH.length} trophies`)}
     ${MB('mCreate','create','Course creator',CUST.holes.length?`${CUST.holes.length} hole${CUST.holes.length>1?'s':''} · ${CUST.courses.length} course${CUST.courses.length===1?'':'s'}`:'Build your own holes, make courses, share codes')}
     ${MB('gHood','hood','Under the hood','<span class="upd-on">Update ready · </span>Settings, backup, version and updates')}
     <div class="mfoot"><button id="mReview" class="ficon">${MIC(ICONS.star)}Review</button><button id="mKofi" class="ficon kofi">☕ Support the game</button></div>
@@ -4549,7 +4550,7 @@ function openMenu(screen){
 const MPOPS={
   play:()=>({t:'Play now',items:[
     {id:'pStory',ic:'story',t:'Story mode',s:`Chapter ${storyCh()}. ${storySub()}`,cls:' story',go:()=>openWorld()},
-    {id:'pSolo',ic:'solo',t:'9 holes',s:'A solo round with your own bag. Earn coins and club XP.',back:'solo',go:()=>courseOpen('links')?openMenu('solo'):startGame({mode:'solo'})},
+    {id:'pSolo',ic:'solo',t:'9 holes',s:'A solo round with your own bag. Earn K-Buks and club XP.',back:'solo',go:()=>courseOpen('links')?openMenu('solo'):startGame({mode:'solo'})},
     {id:'pGround',ic:'ground',t:'Practice ground',s:'Driving range, chipping green and putting green.',back:'ground',go:()=>openMenu('ground')},
     {id:'pHole',ic:'practice',t:'Play a hole',s:'Pick any hole. Unlimited undo, no rewards.',back:'practice',go:()=>openMenu('practice')},
     {id:'pHelp',ic:'help',t:'How to play',s:seenHelp()?'Controls and tips':'New? Start here',cls:seenHelp()?'':' fresh',back:'help',go:()=>openMenu('help')}]}),
@@ -4559,7 +4560,7 @@ const MPOPS={
     {id:'cChal',ic:'chal',t:'Challenges',s:`<b style="font:inherit;color:var(--chalk)">Shot of the Day:</b> ${dn?`done ${dn.m>=0?MEDAL[dn.m].ic:''}`:DFMT[T.fmt].n}. Plus friend challenges: same pins, same wind.`,cls:dn?'':' fresh',back:'challenges',go:()=>openMenu('challenges')},
     {id:'cBoards',ic:'trophy',t:'Leaderboards',s:'Today\'s Shot of the Day, best rounds and holes in one, from players everywhere.',back:'boards',go:()=>openMenu('boards')}]}},
   golfer:()=>({t:'My golfer',items:[
-    {id:'gBag',ic:'bag',t:'My bag',s:`Clubs, fittings, ball and the pro shop · ${save.coins} coins · ${save.kits} kits${save.fits.length?` · ${save.fits.length} part${save.fits.length>1?'s':''}`:''}`,back:'__bag',go:()=>openSheet('bag',true)},
+    {id:'gBag',ic:'bag',t:'My bag',s:`Clubs, fittings, ball and the pro shop · ${save.coins} Kb · ${save.kits} kits${save.fits.length?` · ${save.fits.length} part${save.fits.length>1?'s':''}`:''}`,back:'__bag',go:()=>openSheet('bag',true)},
     {id:'gTroph',ic:'trophy',t:'Trophies',s:`${ACH.filter(a=>achDone(a.id)).length} of ${ACH.length} achievements · ${LEGENDS.filter(id=>save.owned[id]).length} of 7 legendary clubs`,back:'trophies',go:()=>openMenu('trophies')}]}),
   hood:()=>({t:'Under the hood',items:[
     {id:'hSet',ic:'gear',t:'Settings',s:'Sound, swing control, left-handed, flyovers',back:'settings',go:()=>openMenu('settings')},
@@ -4758,7 +4759,7 @@ window.ACH_ON=true;
 setTimeout(()=>{try{const got=checkAch(true);if(got.length)achPop({plain:true,n:`${got.length} trophy${got.length>1?' wins':''} unlocked`.replace('trophy wins','trophies'),d:`Your progress so far counts. ${got.length>1?'Rewards':'Reward'} added. See Trophies on the menu.`})}catch(e){console.error(e)}},600);
 const ACH_GROUPS=['Story','Skill','Collection','Swing','Social','Practice','Daily'];
 const achDone=id=>!!(save.ach||{})[id];
-const rewardText=r=>[r.coins?`${r.coins} coins`:'',r.kits?`${r.kits} tuning kit${r.kits>1?'s':''}`:'',r.fit?`${r.fit} fitting${r.fit>1?'s':''}`:''].filter(Boolean).join(' + ');
+const rewardText=r=>[r.coins?`${r.coins} Kb`:'',r.kits?`${r.kits} tuning kit${r.kits>1?'s':''}`:'',r.fit?`${r.fit} fitting${r.fit>1?'s':''}`:''].filter(Boolean).join(' + ');
 let achBusy=false;
 function checkAch(silent){
   if(achBusy||!save)return [];achBusy=true;const got=[];
@@ -5197,7 +5198,7 @@ html:not(.kg-can-install) [data-install]{display:none!important}
 // Kralnu Games update check. When you push an update, change the game's version
 // AND version.json to the same new value; players then get a "new version" notice.
 (function(){
-  var NAME="Fairway Tales",BUILD="1.2.0",CACHES=["ft-"],CHECK=true;
+  var NAME="Fairway Tales",BUILD="1.4.1",CACHES=["ft-"],CHECK=true;
   var path=location.pathname,dir=path.replace(/[^/]*$/,''),last=0,bar=null,busy=false;
   if(/^\?v=\d+$/.test(location.search)){try{history.replaceState(history.state,'',path+location.hash)}catch(e){}}
   function build(){return String(window.kgBuild!=null?window.kgBuild:BUILD)}
